@@ -125,6 +125,43 @@ main { padding-block: 30px 60px; padding-left: max(16px, env(safe-area-inset-lef
 .stats b { font: 700 28px var(--mono); }
 .stats span { font-size: 13px; color: var(--mid); text-transform: uppercase; letter-spacing: .1em; }
 canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; width: 100%; height: 100%; }
+
+.teams { display: flex; flex-wrap: wrap; gap: 6px; }
+.tchip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.12); border: 2px solid transparent; border-radius: 999px; padding: 4px 10px; font-size: 14px; }
+.tchip i { width: 10px; height: 10px; border-radius: 50%; background: var(--tc); }
+.tchip.on { border-color: var(--tc); background: rgba(255,255,255,.22); }
+.tchip small { color: var(--sun); }
+.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.tab { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; text-align: left; background: var(--white); border: 3px solid var(--line); border-radius: 16px; padding: 10px 14px; font: 700 18px var(--display); }
+.tab i { grid-row: span 2; width: 18px; height: 18px; border-radius: 50%; background: var(--tc); }
+.tab small { font: 600 13px var(--body); color: var(--mid); }
+.tab.on { border-color: var(--tc); background: var(--tl); }
+.tname { display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--tc); border-radius: 12px; padding: 4px 4px 4px 12px; background: var(--white); }
+.tname i { width: 14px; height: 14px; border-radius: 50%; background: var(--tc); flex: none; }
+.tname input { border: none !important; padding: 8px 6px !important; width: 170px !important; font-size: 17px !important; }
+.mrow { display: flex; gap: 10px; align-items: center; }
+.mini { width: 42px; text-align: center; border: 2px solid var(--line); border-radius: 8px; padding: 4px; text-transform: uppercase; font: 700 16px var(--mono); flex: none; }
+.bank { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px; border-radius: 16px; background: linear-gradient(#FFF7E6, #FFF1D6); border: 2px dashed #F2C66B; }
+.bword { display: inline-flex; align-items: center; gap: 8px; background: var(--white); border: 1px solid #F0DDB0; border-radius: 10px; padding: 6px 12px 6px 6px; font: 600 18px var(--display); }
+.gapmark { display: inline-block; min-width: 70px; border-bottom: 3px solid var(--coral); text-align: center; font: 700 15px var(--mono); color: var(--coral); }
+.podium { display: grid; gap: 10px; width: 100%; max-width: 560px; }
+.place { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; text-align: left; border: 3px solid var(--tc); background: var(--tl); border-radius: 16px; padding: 12px 16px; }
+.place .medal { grid-row: span 3; align-self: center; font: 700 26px var(--display); color: var(--tc); }
+.place b { font: 700 22px var(--display); }
+.place span:not(.medal) { color: var(--mid); font-size: 15px; }
+
+
+.race { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.rlock { background: var(--tl); border: 3px solid var(--tc); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+.rhead { display: flex; align-items: center; gap: 8px; font: 700 19px var(--display); }
+.rhead i { width: 14px; height: 14px; border-radius: 50%; background: var(--tc); }
+.rhead b { margin-left: auto; font: 700 16px var(--mono); color: var(--tc); }
+.rrow2 { display: flex; gap: 8px; }
+.rrow2 input { flex: 1 1 auto; min-width: 0; width: 100%; border: 2px solid var(--tc); border-radius: 10px; padding: 10px 12px; font: 700 22px var(--mono); letter-spacing: .2em; background: var(--white); }
+.rrow2 .btn { padding: 10px 16px; background: var(--tc); }
+.rdone { font: 700 18px var(--display); color: var(--tc); background: var(--white); border-radius: 10px; padding: 10px 12px; }
+.rlock .msg.bad { color: var(--bad); }
+
 @keyframes pulse { 50% { opacity: .45; } }
 @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
@@ -134,12 +171,10 @@ canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; width:
 <body>
 <div class="bar"><div class="bar-in">
   <span class="brand">The Great School Escape<small>UNITS 1–4 REVIEW</small></span>
-  <span class="team" id="teamLbl"></span>
   <span class="spacer"></span>
-  <div class="doors" id="doors" aria-label="Doors opened"></div>
-  <span class="clock" id="clock">40:00</span>
-  <span class="pen" id="pen"></span>
-  <button class="ibtn" id="pauseBtn" type="button">Pause</button>
+  <div class="teams" id="teams" aria-label="Team progress"></div>
+  <span class="clock" id="clock">50:00</span>
+    <button class="ibtn" id="pauseBtn" type="button">Pause</button>
   <button class="ibtn" id="teacherBtn" type="button">Teacher</button>
 </div></div>
 <main><div class="wrap" id="app"></div></main>
@@ -147,11 +182,14 @@ canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; width:
 <div class="overlay" id="ov" hidden><div class="ovbox" id="ovbox"></div></div>
 
 <script>
+
 // ---------- Pictures ----------
 const ART = [
   `<svg viewBox="0 0 104 90" aria-hidden="true"><path d="M50 10 C78 8 96 28 90 52 C86 66 72 62 68 72 C64 84 44 84 30 76 C10 66 8 40 22 24 C30 15 40 11 50 10 Z" fill="#FFC845"/><circle cx="34" cy="34" r="7" fill="#FF6F59"/><circle cx="54" cy="26" r="7" fill="#1F9E8F"/><circle cx="74" cy="38" r="7" fill="#4B2A7A"/><circle cx="40" cy="58" r="9" fill="#FFF"/><path d="M84 14 L58 56" stroke="#4B2A7A" stroke-width="5" stroke-linecap="round"/><path d="M58 56 l-6 10 l10 -6 Z" fill="#26213A"/></svg>`,
   `<svg viewBox="0 0 104 90" aria-hidden="true"><rect x="18" y="12" width="68" height="46" rx="6" fill="#4B2A7A"/><rect x="24" y="18" width="56" height="34" rx="3" fill="#E2F5F2"/><path d="M46 28 L60 35 L46 42 Z" fill="#FF6F59"/><path d="M8 64 H96 L88 76 H16 Z" fill="#6F6987"/><circle cx="84" cy="20" r="0"/><circle cx="52" cy="10" r="3" fill="#1F9E8F"/></svg>`,
   `<svg viewBox="0 0 104 90" aria-hidden="true"><rect x="10" y="10" width="84" height="56" rx="4" fill="#1F5E56" stroke="#8A5A33" stroke-width="5"/><text x="22" y="36" font-family="Fredoka, sans-serif" font-size="16" fill="#FFF">went</text><text x="22" y="56" font-family="Fredoka, sans-serif" font-size="16" fill="#FFC845">did ✓</text><rect x="64" y="66" width="20" height="5" fill="#FFF"/><path d="M30 66 L24 86 M74 66 L80 86" stroke="#8A5A33" stroke-width="4"/></svg>`,
+  `<svg viewBox="0 0 104 90" aria-hidden="true"><rect x="24" y="10" width="56" height="72" rx="6" fill="#FFF" stroke="#4B2A7A" stroke-width="4"/><rect x="40" y="4" width="24" height="12" rx="4" fill="#4B2A7A"/><path d="M34 34 h36 M34 46 h36 M34 58 h24" stroke="#6F6987" stroke-width="4" stroke-linecap="round"/><circle cx="74" cy="66" r="12" fill="#1F9E8F"/><path d="M68 66 l5 5 l8 -10" stroke="#FFF" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  `<svg viewBox="0 0 104 90" aria-hidden="true"><path d="M10 30 L52 8 L94 30 Z" fill="#FF6F59"/><path d="M10 30 h84 v8 h-84z" fill="#FFC845"/>${[0,1,2,3,4,5].map(i=>`<path d="M${10+i*14} 38 q7 10 14 0" fill="${i%2?"#FFF":"#FF6F59"}"/>`).join("")}<rect x="18" y="48" width="68" height="34" fill="#E2F5F2" stroke="#1F9E8F" stroke-width="3"/><circle cx="36" cy="62" r="7" fill="#4B2A7A"/><circle cx="56" cy="62" r="7" fill="#FF6F59"/><rect x="68" y="56" width="12" height="14" fill="#FFC845"/></svg>`,
   `<svg viewBox="0 0 104 90" aria-hidden="true"><path d="M36 28 Q36 8 52 8 Q68 8 68 28" fill="none" stroke="#26213A" stroke-width="5"/><path d="M20 26 H84 L78 84 H26 Z" fill="#FF6F59"/><path d="M58 40 L86 40 L94 50 L86 60 L58 60 Z" fill="#FFC845" stroke="#26213A" stroke-width="2"/><circle cx="64" cy="50" r="3" fill="#26213A"/><text x="74" y="55" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" fill="#26213A">£</text></svg>`,
   `<svg viewBox="0 0 104 90" aria-hidden="true"><rect x="26" y="6" width="52" height="80" rx="4" fill="#4B2A7A"/><rect x="32" y="12" width="40" height="34" rx="3" fill="#6B4AA0"/><rect x="32" y="50" width="40" height="30" rx="3" fill="#6B4AA0"/><circle cx="66" cy="50" r="4" fill="#FFC845"/><text x="52" y="35" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="12" fill="#FFF">EXIT</text></svg>`,
 ];
@@ -166,72 +204,100 @@ const ITEM_ART = {
 
 // ---------- Puzzles ----------
 const ROOMS = [
-  { unit: 'Unit 1 · My time', name: 'The Hobby Club', type: 'choice',
-    story: 'It\'s Friday, 6 p.m. Your class stayed late at school – and now all the doors are <b>locked</b>! The caretaker left clues in five rooms. The first door is in the Hobby Club.',
-    task: 'Present simple, frequency adverbs and much / many. The letters on the correct answers make a free-time word.',
+  { unit: 'Unit 1 · My time', name: 'The Hobby Club', type: 'typed',
+    story: 'It\'s Friday, 6 p.m. Your class stayed late at school – and now all the doors are <b>locked</b>! The caretaker left clues in seven rooms. Be careful: from now on the codes are not so easy…',
+    task: 'Write the correct form of the word in brackets. Spelling matters! The letters in the orange boxes make the code.',
     items: [
-      ['My brother ___ football on Saturdays.', [['play', 'K'], ['plays', 'B'], ['playing', 'S']]],
-      ['I ___ go to bed late – only at the weekend.', [['always', 'E'], ['sometimes', 'A']]],
-      ['How ___ free time do you have?', [['many', 'T'], ['much', 'K']]],
-      ['Alice\'s hobby is ___. She loves ballet.', [['danceing', 'O'], ['dancing', 'I']]],
-      ['___ your sister collect comics?', [['Do', 'R'], ['Does', 'N']]],
-      ['We ___ to the cinema every Friday.', [['go', 'G'], ['goes', 'W']]],
-    ], answer: 'BAKING', placeholder: 'word',
-    hints: ['he / she / it + s: my brother plays. Questions: Does she…?', 'much + time, money (you can\'t count them). dance → dancing (no e).'] },
-  { unit: 'Unit 2 · Are you online?', name: 'The Computer Lab', type: 'choice',
-    story: 'The computer in the lab is on, but it needs a password. A note on the screen says: <b>“Now or usually? Choose carefully!”</b>',
-    task: 'Present simple or present continuous? The letters make the password.',
+      ['Poppy ___ swimming every Saturday. (go)', 'goes', 0],
+      ['Alice\'s favourite hobby is ___. She makes great cakes. (bake)', 'baking', 1],
+      ['How ___ comics have you got? (much / many)', 'many', 0],
+      ['My brother ___ cartoons after school. (watch)', 'watches', 5],
+      ['Oliver ___ in a pop group. (sing)', 'sings', 4],
+    ], answer: 'GAMES', placeholder: 'code',
+    hints: ['he / she / it + s or + es: go → goes, watch → watches. bake → baking (no e).', 'comics → you can count them → many. The code is a free-time word: you play them!'] },
+  { unit: 'Unit 2 · Are you online?', name: 'The Computer Lab', type: 'choice', scramble: true,
+    story: 'The computer in the lab needs a password. But a virus mixed up the letters! A note says: <b>“The password is a machine in this room.”</b>',
+    task: 'Present simple or present continuous? Choose the answers – then put the letters in the right order.',
     items: [
-      ['Look! Tom ___ a video for his vlog.', [['makes', 'P'], ['is making', 'S']]],
-      ['I usually ___ my friends after school.', [['message', 'T'], ['am messaging', 'H']]],
-      ['Shh! The teacher ___ on the board.', [['writes', 'L'], ['is writing', 'R']]],
-      ['My dad never ___ games online.', [['plays', 'E'], ['is playing', 'O']]],
-      ['What ___ right now?', [['do you do', 'U'], ['are you doing', 'A']]],
-      ['We ___ the computers every Monday.', [['use', 'M'], ['are using', 'N']]],
-    ], answer: 'STREAM', placeholder: 'password',
-    hints: ['now, Look!, Shh!, right now → present continuous (am / is / are + -ing).', 'usually, never, every Monday → present simple.'] },
-  { unit: 'Unit 3 · The right answer', name: 'The Classroom', type: 'choice',
-    story: 'In the classroom there is a box with a number lock on the teacher\'s desk. On the board someone wrote: <b>“Yesterday, last week, last year…”</b>',
-    task: 'Past simple! The numbers on the correct answers open the box.',
+      ['Look! Mia ___ a selfie for her vlog.', [['takes', 'B'], ['is taking', 'T']]],
+      ['I ___ online every evening.', [['go', 'I'], ['am going', 'O']]],
+      ['Listen! Somebody ___ the guitar in the music room.', [['plays', 'A'], ['is playing', 'R']]],
+      ['My grandma never ___ emails.', [['sends', 'P'], ['is sending', 'L']]],
+      ['What ___ at the moment? – A really funny film.', [['do you stream', 'C'], ['are you streaming', 'N']]],
+      ['___ your brother usually ___ his homework on a laptop?', [['Is … doing', 'U'], ['Does … do', 'E']]],
+      ['Shh! I ___ to a podcast.', [['am listening', 'R'], ['listen', 'S']]],
+    ], answer: 'PRINTER', placeholder: 'password',
+    hints: ['The letters are T, I, R, P, N, E, R (if your answers are right!).', 'It\'s a machine. It makes paper copies of your work.'] },
+  { unit: 'Unit 3 · The right answer', name: 'The Classroom', type: 'typed', plain: true,
+    story: 'On the teacher\'s desk there is a box with a number lock. On the board it says: <b>“Count the letters!”</b>',
+    task: 'Write the past simple. The code is the NUMBER OF LETTERS in each answer, in order.',
     items: [
-      ['Yesterday I ___ all my homework.', [['done', '5'], ['did', '2'], ['doed', '8']]],
-      ['We ___ a maths exam last Friday.', [['had', '0'], ['have', '3'], ['haved', '9']]],
-      ['___ you learn French last year? – Yes, I did.', [['Do', '7'], ['Were', '4'], ['Did', '2']]],
-      ['She ___ her school uniform yesterday.', [['didn\'t wore', '1'], ['didn\'t wear', '6'], ['wasn\'t wear', '4']]],
-    ], answer: '2026', placeholder: '4 digits',
-    hints: ['do → did, have → had (irregular).', 'Questions and negatives: did / didn\'t + base form (wear, not wore).'] },
+      ['Last summer we ___ to London. (go)'],
+      ['Yesterday I ___ a new notebook for school. (buy)'],
+      ['She ___ the answers on the board. (write)'],
+      ['Mr Brown ___ us maths last year. (teach)'],
+    ], answers: ['went', 'bought', 'wrote', 'taught'], answer: '4656', placeholder: '4 digits',
+    hints: ['They are all irregular verbs: go – w…, buy – b…', 'teach → taught (not teached). 4 digits!'] },
+  { unit: 'Unit 3 · The right answer', name: 'The Head Teacher\'s Office', type: 'match',
+    story: 'The head teacher\'s computer has an old exam on the screen. Match the questions with the answers to find the password. <b>Look carefully at the short answers!</b>',
+    task: 'Match each question (1–8) with an answer (A–W). Write the letters in order 1–8.',
+    qs: ['Did you like the school trip?', 'Was the exam difficult?', 'Did your parents come to the meeting?', 'Did Emma get a good mark?', 'Was Tom at school yesterday?', 'Did you and your friends wear a uniform?', 'Were the teachers nice?', 'Did the bus come late?'],
+    as: [['W', 'Yes, he was.'], ['K', 'Yes, it did.'], ['M', 'Yes, they did.'], ['O', 'No, it wasn\'t.'], ['R', 'Yes, they were.'], ['E', 'No, she didn\'t.'], ['H', 'Yes, I did.'], ['O', 'No, we didn\'t.']],
+    answer: 'HOMEWORK', placeholder: 'password',
+    hints: ['Did … ? → did / didn\'t. Was / Were … ? → was / wasn\'t, were / weren\'t.', 'Look at the people: you → I, Emma → she, the bus → it, your parents → they.'] },
+  { unit: 'Unit 4 · Open 24/7', name: 'The School Fair', type: 'bank',
+    story: 'In the school hall there is a fair with old clothes and shoes. A shop assistant is talking to a customer – but some words are missing.',
+    task: 'Complete the dialogue with words from the box. Three words are extra. The code is the numbers of the words, in order.',
+    bank: [['1', 'bargain'], ['2', 'receipt'], ['3', 'sale'], ['4', 'cash'], ['5', 'try'], ['6', 'price'], ['7', 'card'], ['8', 'open']],
+    lines: ['A: Look! There\'s a big ___ today – everything is half price!', 'B: Great! Can I ___ these trainers on, please?', 'B: They\'re perfect. What\'s the ___?', 'A: Only £15.  B: £15? That\'s a real ___!', 'A: Here you are. Do you want the ___ in the bag?'],
+    answer: '35612', placeholder: '5 digits',
+    hints: ['Gap 1: a time when things in a shop are cheaper. Gap 2: try something on.', 'Gap 4: something cheap and good. Gap 5: the small paper you keep to change things.'] },
   { unit: 'Unit 4 · Open 24/7', name: 'The School Shop', type: 'choice', shop: true,
-    story: 'The school shop is open 24/7 – but the shop assistant is a robot! It says: <b>“Find the right things and I will give you the key.”</b>',
-    task: 'Read the questions and look at the prices. Choose the thing. The letters make a word.',
+    story: 'The school shop is open 24/7 – but the shop assistant is a robot! It says: <b>“Answer my seven questions and I will give you the key.”</b>',
+    task: 'Look at the prices. Choose the correct answers. The letters make a word for a person who works in a shop.',
     items: [
       ['Which thing is the most expensive?', [['the headphones', 'L'], ['the trainers', 'C'], ['the T-shirt', 'D']]],
       ['It\'s more expensive than the T-shirt, but cheaper than the trainers.', [['the cap', 'O'], ['the headphones', 'A'], ['the notebook', 'U']]],
-      ['Which thing is the cheapest?', [['the pen', 'S'], ['the notebook', 'R'], ['the cap', 'T']]],
+      ['Which thing is the cheapest?', [['the notebook', 'R'], ['the pen', 'S'], ['the cap', 'T']]],
       ['It\'s cheaper than the T-shirt, but more expensive than the notebook.', [['the cap', 'H'], ['the pen', 'M'], ['the headphones', 'E']]],
-    ], answer: 'CASH', placeholder: 'word',
-    hints: ['Put the prices in order: £3, £5, £12, £15, £30, £45.', 'more expensive than £15 but cheaper than £45 → £30. Between £5 and £15 → £12.'] },
+      ['The T-shirt is ___ than the cap.', [['more cheap', 'O'], ['expensiver', 'U'], ['more expensive', 'I']]],
+      ['The pen is ___ thing in the shop.', [['cheaper', 'A'], ['the cheapest', 'E'], ['the most cheap', 'Y']]],
+      ['The notebook is £2 ___ than the pen.', [['more expensive', 'R'], ['most expensive', 'N'], ['expensive', 'T']]],
+    ], answer: 'CASHIER', placeholder: 'word',
+    hints: ['Put the prices in order: £3, £5, £12, £15, £30, £45.', 'Short adjectives: cheap → cheaper → the cheapest. Long: expensive → more expensive.'] },
   { unit: 'Units 1–4', name: 'The Main Door', type: 'riddles',
-    story: 'You are at the main door! The last lock has four letters. The caretaker\'s riddles use words from all four units.',
+    story: 'You are at the main door! The last lock has seven letters. The caretaker\'s riddles use words from all four units.',
     task: 'Solve the riddles. The first letters of the answers open the door.',
     items: [
       ['A hobby: you sit next to a river and try to catch something.', 'fishing'],
       ['A small piece of paper you get in a shop when you pay.', 'receipt'],
       ['You write it on a computer and send it to a friend.', 'email'],
       ['A test at school – you want a good mark!', 'exam'],
-    ], answer: 'FREE', placeholder: 'word',
-    hints: ['Answers 1 and 3: fishing, email.', 'Answer 2 has a silent p: r _ _ _ _ p t.'] },
+      ['A big shop with lots of floors: clothes, beds, lights… a ___ store.', 'department'],
+      ['The opposite of offline.', 'online'],
+      ['You use it with a computer to click on things.', 'mouse'],
+    ], answer: 'FREEDOM', placeholder: 'word',
+    hints: ['Answers 1, 3 and 6: fishing, email, online.', 'Answer 2 has a silent p: r _ _ _ _ p t. Answer 5: d _ _ _ _ _ _ _ _ _ store.'] },
 ];
 const SHOP = [['trainers', 'trainers', 45], ['headphones', 'headphones', 30], ['tshirt', 'T-shirt', 15], ['cap', 'cap', 12], ['notebook', 'notebook', 5], ['pen', 'pen', 3]];
 
 // ---------- State ----------
-const DUR = { 30: 1800, 40: 2400, 50: 3000 };
-const fresh = () => ({ phase: 'intro', team: '', dur: 40, room: 0, solved: [], hints: {}, penalty: 0, elapsed: 0, running: false, sel: {}, words: {}, inputs: {}, endTime: null, timeUp: false });
+const DUR = { 40: 2400, 50: 3000, 60: 3600 };
+const COLORS = [['#E2463A', '#FDE3E0'], ['#2D6CDF', '#E1EBFC'], ['#1F9E8F', '#E2F5F2']];
+const ROUTES = [[0, 1, 2, 3, 4, 5, 6], [2, 3, 4, 5, 0, 1, 6], [4, 5, 0, 1, 2, 3, 6]];
+const mkTeam = (name, k) => ({ name, color: COLORS[k][0], light: COLORS[k][1], order: ROUTES[0], step: 0, solved: [], hints: {}, tries: {}, words: {}, sel: {}, inputs: {}, penalty: 0, done: null, points: 0, firsts: 0 });
+const fresh = () => ({ phase: 'intro', mode: 3, names: ['Red Team', 'Blue Team', 'Green Team'], dur: 50, elapsed: 0, running: false, timeUp: false, teams: [], cur: 0, room: 0, order: {}, board: { sel: {}, words: {}, inputs: {}, hints: {}, tries: {} } });
+const RACE = () => S.mode === 3;
+const POINTS = [3, 2, 1];
 let S = fresh();
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const remaining = () => DUR[S.dur] - S.elapsed - S.penalty;
+const remaining = () => DUR[S.dur] - S.elapsed;
 const fmt = (sec) => { sec = Math.max(0, Math.round(sec)); return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); };
+const T = () => RACE() ? S.board : S.teams[S.cur];
+const roomIdx = (t) => RACE() ? S.room : t.order[Math.min(t.step, ROOMS.length - 1)];
+const score = (t) => (t.done ?? S.elapsed) + t.penalty;
 let last = null;
 function tick(now) {
   if (S.running && S.phase === 'play') { if (last != null) S.elapsed += (now - last) / 1000; last = now; if (remaining() <= 0 && !S.timeUp) { S.timeUp = true; timeUp(); } } else last = null;
@@ -239,73 +305,143 @@ function tick(now) {
 }
 function drawBar() {
   const c = $('#clock'); c.textContent = fmt(remaining()); c.classList.toggle('warn', S.phase === 'play' && remaining() < 300);
-  $('#pen').textContent = S.penalty ? `+${S.penalty / 60} min hints` : '';
-  $('#teamLbl').textContent = S.team ? 'Team: ' + S.team : '';
   $('#pauseBtn').hidden = S.phase !== 'play'; $('#pauseBtn').textContent = S.running ? 'Pause' : 'Resume';
-  const D = $('#doors'); if (D.childElementCount !== ROOMS.length) D.innerHTML = ROOMS.map((_, i) => `<span class="door">${i + 1}</span>`).join('');
-  [...D.children].forEach((el, i) => { el.className = 'door' + (S.solved.includes(i) ? ' done' : (i === S.room && S.phase === 'play' ? ' cur' : '')); el.title = ROOMS[i].name; });
+  const box = $('#teams');
+  const html = RACE() ? S.teams.map((t) => `<span class="tchip" style="--tc:${t.color}"><i></i>${esc(t.name)} <b>${t.points} pts</b></span>`).join('') : S.teams.map((t, k) => `<span class="tchip" style="--tc:${t.color}"><i></i>${esc(t.name)} <b>${t.solved.length}/${ROOMS.length}</b>${t.penalty ? ` <small>+${t.penalty / 60}′</small>` : ''}</span>`).join('');
+  if (box.dataset.h !== html) { box.innerHTML = html; box.dataset.h = html; }
 }
 
 // ---------- Screens ----------
-function render() { if (S.phase === 'intro') return intro(); if (S.phase === 'won') return win(); room(); }
+function render() { if (S.phase === 'intro') return intro(); if (S.phase === 'won') return results(); room(); }
 function intro() {
   app.innerHTML = `<section class="room hero">
     <h1>The Great <span>School</span> Escape</h1>
-    <p>It's Friday evening. Your class stayed late at school – and somebody locked all the doors! Open <strong>five doors</strong> with your English from Units 1–4 and get out before the time runs out.</p>
+    <p>It's Friday evening. Your class stayed late at school – and somebody locked all the doors! Open <strong>seven doors</strong> with your English from Units 1–4 and get out before the time runs out.</p>
     <div class="map">${ROOMS.map((r, i) => `<div>${ART[i]}<b>DOOR ${i + 1}</b>${r.name}<br><small>${r.unit}</small></div>`).join('')}</div>
-    <div class="field"><label for="teamIn">Team name</label><input id="teamIn" maxlength="30" placeholder="e.g. The Gamers" value="${esc(S.team)}"></div>
-    <div class="field"><span>Time</span><div class="seg" role="group" aria-label="Game time">${[30, 40, 50].map((m) => `<button type="button" data-dur="${m}" class="${S.dur === m ? 'on' : ''}">${m} min</button>`).join('')}</div></div>
+    <div class="field"><span>Teams</span><div class="seg" role="group" aria-label="Number of teams">${[1, 3].map((m) => `<button type="button" data-mode="${m}" class="${S.mode === m ? 'on' : ''}">${m === 1 ? '1 team' : '3 teams'}</button>`).join('')}</div></div>
+    <div class="field">${[0, 1, 2].slice(0, S.mode).map((k) => `<label class="tname" style="--tc:${COLORS[k][0]}"><i></i><input id="tn${k}" maxlength="24" value="${esc(S.names[k])}" aria-label="Team ${k + 1} name"></label>`).join('')}</div>
+    <div class="field"><span>Time</span><div class="seg" role="group" aria-label="Game time">${[40, 50, 60].map((m) => `<button type="button" data-dur="${m}" class="${S.dur === m ? 'on' : ''}">${m} min</button>`).join('')}</div></div>
     <button class="btn" id="startBtn" type="button">Start the escape</button>
-    <p style="font-size:15px;color:var(--mid)">Each hint adds 1 minute. Wrong codes are free – but think first!</p>
+    <p style="font-size:15px;color:var(--mid);max-width:62ch">${S.mode === 3 ? 'All teams solve the same door at the same time, in their notebooks. When your team has the code, come to the board and type it in your team\'s box. First team: 3 points, second: 2, third: 1. Every 3 wrong codes: –1 point.' : 'Each hint and every 3 wrong codes add 1 minute to your time.'}</p>
   </section>`;
-  app.querySelectorAll('[data-dur]').forEach((b) => b.onclick = () => { S.dur = +b.dataset.dur; render(); });
-  $('#teamIn').oninput = (e) => { S.team = e.target.value; };
-  $('#startBtn').onclick = () => { S.team = $('#teamIn').value.trim() || 'Escape Team'; S.phase = 'play'; S.running = true; render(); };
+  const keep = () => [0, 1, 2].forEach((k) => { const el = $('#tn' + k); if (el) S.names[k] = el.value; });
+  app.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => { keep(); S.mode = +b.dataset.mode; render(); });
+  app.querySelectorAll('[data-dur]').forEach((b) => b.onclick = () => { keep(); S.dur = +b.dataset.dur; render(); });
+  $('#startBtn').onclick = () => { keep(); S.teams = S.names.slice(0, S.mode).map((n, k) => mkTeam(n.trim() || ['Red Team', 'Blue Team', 'Green Team'][k], k)); S.cur = 0; S.phase = 'play'; S.running = true; render(); drawBar(); };
 }
-const optBtn = (i, k, j, t, b) => `<button type="button" class="opt ${S.sel[i + '-' + k] === j ? 'on' : ''}" data-k="${k}" data-j="${j}"><span>${esc(t)}</span><span class="badge">${b}</span></button>`;
+const optBtn = (i, k, j, t, b) => `<button type="button" class="opt ${T().sel[i + '-' + k] === j ? 'on' : ''}" data-k="${k}" data-j="${j}"><span>${esc(t)}</span><span class="badge">${b}</span></button>`;
+function tabs() {
+  if (S.teams.length < 2 || RACE()) return '';
+  return `<div class="tabs" role="tablist">${S.teams.map((t, k) => `<button type="button" role="tab" class="tab ${k === S.cur ? 'on' : ''}" data-team="${k}" style="--tc:${t.color};--tl:${t.light}"><i></i>${esc(t.name)}<small>${t.done != null ? 'escaped!' : 'Door ' + (roomIdx(t) + 1) + ' · ' + (t.step + 1) + ' of ' + ROOMS.length}</small></button>`).join('')}</div>`;
+}
 function room() {
-  const i = S.room, R = ROOMS[i];
+  const t = T();
+  if (!RACE() && t.done != null) {
+    const left = S.teams.filter((x) => x.done == null).length;
+    app.innerHTML = `${tabs()}<section class="room hero" style="border-color:${t.color}"><h1 style="color:${t.color}">${esc(t.name)} escaped!</h1><p>Time: <b>${fmt(score(t))}</b> (with penalties). ${left ? `Waiting for ${left} more team${left > 1 ? 's' : ''}…` : ''}</p></section>`;
+    bindTabs(); return;
+  }
+  const i = roomIdx(t), R = ROOMS[i];
   let body = '';
   if (R.shop) body += `<div class="shelf">${SHOP.map(([k, n, p]) => `<div class="item">${ITEM_ART[k]}<b>${n}</b><span class="price">£${p}</span></div>`).join('')}</div>`;
-  if (R.type === 'choice') body += `<div class="grid">${R.items.map(([q, o], k) => `<div class="card"><div class="q"><span class="n">${String(k + 1).padStart(2, '0')}</span>${esc(q)}</div><div class="opts">${o.map(([t, b], j) => optBtn(i, k, j, t, b)).join('')}</div></div>`).join('')}</div>`;
-  if (R.type === 'riddles') body += `<div class="riddles">${R.items.map(([q, a], k) => { const typed = (S.words[k] || '').toLowerCase(); return `<div class="rrow"><div class="clue"><span class="badge" style="display:inline-grid;margin-right:10px">${k + 1}</span>${esc(q)}</div><div class="slots" aria-hidden="true">${a.split('').map((_, n) => `<span class="slot ${n === 0 ? 'first' : ''}">${typed[n] ? esc(typed[n]) : ''}</span>`).join('')}</div><input data-k="${k}" maxlength="${a.length}" autocomplete="off" spellcheck="false" placeholder="${a.length} letters" value="${esc(S.words[k] || '')}" aria-label="Answer ${k + 1}"></div>`; }).join('')}</div>`;
-  const used = S.hints[i] || 0;
-  app.innerHTML = `<section class="room">
-    <div class="head"><div class="head-text"><span class="tag">Door ${i + 1} of ${ROOMS.length}</span><span class="unit">${R.unit}</span><h2>${R.name}</h2></div><div class="art">${ART[i]}</div></div>
+  if (R.type === 'choice') body += `<div class="grid">${R.items.map(([q, o], k) => `<div class="card"><div class="q"><span class="n">${String(k + 1).padStart(2, '0')}</span>${esc(q)}</div><div class="opts">${o.map(([tx, b], j) => optBtn(i, k, j, tx, b)).join('')}</div></div>`).join('')}</div>`;
+  if (R.type === 'typed') body += `<div class="riddles">${R.items.map(([q, a, pos], k) => { const typed = (t.words[i + '-' + k] || '').toLowerCase().replace(/[^a-z]/g, ''); return `<div class="rrow"><div class="clue"><span class="badge" style="display:inline-grid;margin-right:10px">${k + 1}</span>${esc(q)}</div>${R.plain ? '<div></div>' : `<div class="slots" aria-hidden="true">${a.split('').map((_, n) => `<span class="slot ${n === pos ? 'first' : ''}">${typed[n] ? esc(typed[n]) : ''}</span>`).join('')}</div>`}<input data-w="${i}-${k}" maxlength="14" autocomplete="off" spellcheck="false" placeholder="your answer" value="${esc(t.words[i + '-' + k] || '')}" aria-label="Answer ${k + 1}"></div>`; }).join('')}</div>`;
+  if (R.type === 'riddles') body += `<div class="riddles">${R.items.map(([q, a], k) => { const typed = (t.words[i + '-' + k] || '').toLowerCase().replace(/[^a-z]/g, ''); return `<div class="rrow"><div class="clue"><span class="badge" style="display:inline-grid;margin-right:10px">${k + 1}</span>${esc(q)}</div><div class="slots" aria-hidden="true">${a.split('').map((_, n) => `<span class="slot ${n === 0 ? 'first' : ''}">${typed[n] ? esc(typed[n]) : ''}</span>`).join('')}</div><input data-w="${i}-${k}" maxlength="${a.length}" autocomplete="off" spellcheck="false" placeholder="${a.length} letters" value="${esc(t.words[i + '-' + k] || '')}" aria-label="Answer ${k + 1}"></div>`; }).join('')}</div>`;
+  if (R.type === 'match') body += `<div class="grid"><div class="card"><div class="q" style="font-weight:800">Questions</div>${R.qs.map((q, k) => `<div class="mrow"><span class="badge">${k + 1}</span><span style="flex:1">${esc(q)}</span><input class="mini" data-w="${i}-${k}" maxlength="1" aria-label="Letter for question ${k + 1}" value="${esc(t.words[i + '-' + k] || '')}"></div>`).join('')}</div><div class="card"><div class="q" style="font-weight:800">Answers</div>${R.as.map(([l, tx]) => `<div class="mrow"><span class="badge" style="background:var(--coral)">${l}</span><span>${esc(tx)}</span></div>`).join('')}</div></div>`;
+  if (R.type === 'bank') body += `<div class="bank">${R.bank.map(([n, w]) => `<span class="bword"><span class="badge">${n}</span>${w}</span>`).join('')}</div><div class="card" style="gap:14px">${R.lines.map((l, k) => `<div style="font-size:19px">${esc(l).replace('___', `<span class="gapmark">gap ${k + 1}</span>`)}</div>`).join('')}</div>`;
+  const used = t.hints[i] || 0;
+  app.innerHTML = `${tabs()}<section class="room" style="${!RACE() && S.teams.length > 1 ? `border-color:${t.color};box-shadow:0 8px 0 ${t.light}` : ''}">
+    <div class="head"><div class="head-text"><span class="tag" style="${!RACE() && S.teams.length > 1 ? `background:${t.color}` : ''}">${!RACE() && S.teams.length > 1 ? esc(t.name) + ' · ' : ''}Door ${i + 1}</span><span class="unit">${R.unit}</span><span class="unit" style="background:var(--purple-l);color:var(--purple)">${(RACE() ? S.room : t.step) + 1} of ${ROOMS.length}</span><h2>${R.name}</h2></div><div class="art">${ART[i]}</div></div>
     <p class="story">${R.story}</p><p class="task">${R.task}</p>${body}
-    <div class="hints">${R.hints.map((h, k) => k < used ? `<div class="hint">Hint ${k + 1}: ${esc(h)}</div>` : '').join('')}${used < R.hints.length ? `<button class="btn ghost" id="hintBtn" type="button">Show hint ${used + 1} (+1 min)</button>` : ''}</div>
-    <div class="lock" id="lock"><div class="lock-head"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="12" width="18" height="14" rx="3" fill="#FFC845"/><path d="M9 12 V8 a5 5 0 0 1 10 0 V12" fill="none" stroke="#FFC845" stroke-width="3"/></svg> Door ${i + 1}</div>
-      <div class="lock-row"><input id="code${i}" autocomplete="off" spellcheck="false" placeholder="${R.placeholder}" value="${esc(S.inputs[i] || '')}" aria-label="Code for door ${i + 1}"><button class="btn" id="tryBtn" type="button">Open the door</button></div>
-      <div class="msg" id="msg" role="status"></div></div>
+    <div class="hints">${R.hints.map((h, k) => k < used ? `<div class="hint">Hint ${k + 1}: ${esc(h)}</div>` : '').join('')}${used < R.hints.length ? `<button class="btn ghost" id="hintBtn" type="button">Show hint ${used + 1} ${RACE() ? '(for everybody)' : '(+1 min)'}</button>` : ''}</div>
+    ${RACE() ? raceLocks(i) : `<div class="lock" id="lock"><div class="lock-head"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="12" width="18" height="14" rx="3" fill="#FFC845"/><path d="M9 12 V8 a5 5 0 0 1 10 0 V12" fill="none" stroke="#FFC845" stroke-width="3"/></svg> Door ${i + 1}${S.teams.length > 1 ? ' · ' + esc(t.name) : ''}</div>
+      <div class="lock-row"><input id="code" autocomplete="off" spellcheck="false" placeholder="${R.placeholder}" value="${esc(t.inputs[i] || '')}" aria-label="Code for door ${i + 1}"><button class="btn" id="tryBtn" type="button">Open the door</button></div>
+      <div class="msg" id="msg" role="status"></div></div>`}
   </section>`;
-  app.querySelectorAll('.opt').forEach((b) => b.onclick = () => { const key = i + '-' + b.dataset.k, j = +b.dataset.j; S.sel[key] = S.sel[key] === j ? undefined : j; b.parentElement.querySelectorAll('.opt').forEach((o) => o.classList.toggle('on', +o.dataset.j === S.sel[key])); });
-  app.querySelectorAll('.rrow input').forEach((inp) => inp.oninput = () => { const k = +inp.dataset.k; S.words[k] = inp.value.replace(/[^a-z]/gi, ''); const t = S.words[k].toLowerCase(); inp.parentElement.querySelectorAll('.slot').forEach((s, n) => s.textContent = t[n] || ''); });
-  const code = $('#code' + i); code.oninput = () => { S.inputs[i] = code.value; }; code.onkeydown = (e) => { if (e.key === 'Enter') tryCode(); };
-  $('#tryBtn').onclick = tryCode;
-  const hb = $('#hintBtn'); if (hb) hb.onclick = () => { S.hints[i] = used + 1; S.penalty += 60; room(); };
+  bindTabs();
+  app.querySelectorAll('.opt').forEach((b) => b.onclick = () => { const key = i + '-' + b.dataset.k, j = +b.dataset.j; t.sel[key] = t.sel[key] === j ? undefined : j; b.parentElement.querySelectorAll('.opt').forEach((o) => o.classList.toggle('on', +o.dataset.j === t.sel[key])); });
+  app.querySelectorAll('input[data-w]').forEach((inp) => inp.oninput = () => { t.words[inp.dataset.w] = inp.value; const tx = inp.value.toLowerCase().replace(/[^a-z]/g, ''); inp.parentElement.querySelectorAll('.slot').forEach((s, n) => s.textContent = tx[n] || ''); });
+  if (RACE()) {
+    S.teams.forEach((tm, k) => { const inp = $('#rc' + k); if (!inp) return; inp.onkeydown = (e) => { if (e.key === 'Enter') tryRace(k); }; $('#rb' + k).onclick = () => tryRace(k); });
+    const nx = $('#nextBtn'); if (nx) nx.onclick = nextRoom;
+  } else {
+    const code = $('#code'); code.oninput = () => { t.inputs[i] = code.value; }; code.onkeydown = (e) => { if (e.key === 'Enter') tryCode(); };
+    $('#tryBtn').onclick = tryCode;
+  }
+  const hb = $('#hintBtn'); if (hb) hb.onclick = () => { t.hints[i] = used + 1; if (!RACE()) t.penalty += 60; room(); drawBar(); };
 }
-const norm = (t) => String(t).toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+function raceLocks(i) {
+  const solvedBy = S.order[i] || [];
+  const all = solvedBy.length === S.teams.length;
+  return `<div class="race">${S.teams.map((tm, k) => {
+    const place = solvedBy.indexOf(k);
+    return `<div class="rlock" style="--tc:${tm.color};--tl:${tm.light}"><div class="rhead"><i></i>${esc(tm.name)}<b>${tm.points} pts</b></div>${place >= 0
+      ? `<div class="rdone">✓ Open! ${['1st', '2nd', '3rd'][place]} · +${POINTS[place]} points</div>`
+      : `<div class="rrow2"><input id="rc${k}" type="password" autocomplete="off" spellcheck="false" placeholder="${ROOMS[i].placeholder}" aria-label="${esc(tm.name)} code"><button class="btn" id="rb${k}" type="button">Open</button></div><div class="msg" id="rm${k}" role="status"></div>`}</div>`; }).join('')}</div>
+    ${solvedBy.length ? `<div class="hints"><button class="btn" id="nextBtn" type="button">${i === ROOMS.length - 1 ? 'Finish the game' : all ? 'Next door →' : 'Next door now (teacher) →'}</button>${all ? '' : '<span style="color:var(--mid)">or wait for the other teams…</span>'}</div>` : ''}`;
+}
+function tryRace(k) {
+  const i = S.room, R = ROOMS[i], tm = S.teams[k], inp = $('#rc' + k), msg = $('#rm' + k), v = norm(inp.value);
+  if (!v) { msg.className = 'msg bad'; msg.textContent = 'Type the code first.'; return; }
+  if (v === R.answer) {
+    S.order[i] = S.order[i] || [];
+    if (!S.order[i].includes(k)) { const place = S.order[i].length; S.order[i].push(k); tm.points += POINTS[place] || 0; if (place === 0) tm.firsts++; tm.solved.push(i); if (place === 0) burst(tm.color); }
+    const keep = S.teams.map((_, j) => { const el = $('#rc' + j); return el ? el.value : ''; });
+    room(); drawBar();
+    keep.forEach((val, j) => { const el = $('#rc' + j); if (el && j !== k) el.value = val; });
+    if (S.order[i].length === S.teams.length) setTimeout(() => { if (S.room === i && S.phase === 'play') nextRoom(); }, 2500);
+  } else {
+    inp.value = '';
+    tm.tries[i] = (tm.tries[i] || 0) + 1;
+    if (tm.tries[i] % 3 === 0) { tm.points -= 1; msg.className = 'msg bad'; msg.textContent = 'Wrong code! 3 wrong codes: –1 point.'; drawBar(); }
+    else { msg.className = 'msg bad'; msg.textContent = `Wrong code. (${3 - tm.tries[i] % 3} more = –1 point)`; }
+    const L = inp.closest('.rlock'); L.classList.remove('shake'); void L.offsetWidth; L.classList.add('shake');
+  }
+}
+function nextRoom() {
+  if (S.room >= ROOMS.length - 1) { S.phase = 'won'; S.running = false; render(); drawBar(); return; }
+  S.room++; render(); drawBar(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function bindTabs() { app.querySelectorAll('[data-team]').forEach((b) => b.onclick = () => { S.cur = +b.dataset.team; room(); drawBar(); }); }
+const norm = (x) => String(x).toUpperCase().replace(/[^A-Z0-9]/g, '');
 function tryCode() {
-  const i = S.room, R = ROOMS[i], v = norm($('#code' + i).value), msg = $('#msg');
+  const t = T(), i = roomIdx(t), R = ROOMS[i], v = norm($('#code').value), msg = $('#msg');
   if (!v) { msg.className = 'msg bad'; msg.textContent = 'Type the code first.'; return; }
   if (v === R.answer) {
     msg.className = 'msg good'; msg.textContent = 'Click! The door opens.';
-    if (!S.solved.includes(i)) S.solved.push(i);
-    setTimeout(() => { if (i === ROOMS.length - 1) { S.phase = 'won'; S.running = false; S.endTime = remaining(); burst(); } else S.room = i + 1; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 900);
+    if (!t.solved.includes(i)) t.solved.push(i);
+    const who = S.cur;
+    setTimeout(() => {
+      t.step++;
+      if (t.step >= ROOMS.length) { t.done = S.elapsed; burst(t.color); }
+      if (S.teams.every((x) => x.done != null)) { S.phase = 'won'; S.running = false; }
+      else if (S.cur === who && t.done != null && S.teams.length > 1) { /* stay on the team's finished screen */ }
+      render(); drawBar(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 900);
   } else {
-    msg.className = 'msg bad'; msg.textContent = `“${v}” doesn't open the door. Check your answers and try again.`;
+    t.tries[i] = (t.tries[i] || 0) + 1;
+    if (t.tries[i] % 3 === 0) { t.penalty += 60; msg.className = 'msg bad'; msg.textContent = `“${v}” is wrong – that's 3 wrong codes! The alarm rings: +1 minute.`; drawBar(); }
+    else { msg.className = 'msg bad'; msg.textContent = `“${v}” doesn't open the door. Check your answers. (${3 - t.tries[i] % 3} more wrong codes = +1 minute)`; }
     const L = $('#lock'); L.classList.remove('shake'); void L.offsetWidth; L.classList.add('shake');
   }
 }
-function win() {
-  const used = Object.values(S.hints).reduce((a, b) => a + b, 0);
-  app.innerHTML = `<section class="cert">
-    <span style="font:700 13px var(--mono);letter-spacing:.2em;color:var(--teal)">THE MAIN DOOR IS OPEN</span>
-    <h2>You're free!</h2>
-    <p style="margin:0;font-size:20px">Well done, <strong>${esc(S.team)}</strong>! You used your English from Units 1–4 and escaped from school. Have a great weekend!</p>
-    <div class="stats"><div><b>${fmt(DUR[S.dur] - S.endTime)}</b><span>time taken</span></div><div><b>${used}</b><span>hints used</span></div><div><b>${fmt(S.endTime)}</b><span>time left</span></div></div>
-    <button class="btn ghost" id="again" type="button">Play again with a new team</button></section>`;
-  $('#again').onclick = () => { const d = S.dur; S = fresh(); S.dur = d; render(); };
+function results() {
+  const ranked = RACE() ? [...S.teams].sort((a, b) => (b.points - a.points) || (b.firsts - a.firsts)) : [...S.teams].sort((a, b) => (b.solved.length - a.solved.length) || (score(a) - score(b)));
+  const medals = ['1st', '2nd', '3rd'];
+  if (S.teams.length === 1) {
+    const t = S.teams[0], used = Object.values(t.hints).reduce((a, b) => a + b, 0);
+    app.innerHTML = `<section class="cert"><span style="font:700 13px var(--mono);letter-spacing:.2em;color:var(--teal)">THE MAIN DOOR IS OPEN</span><h2>You're free!</h2>
+      <p style="margin:0;font-size:20px">Well done, <strong>${esc(t.name)}</strong>! You used your English from Units 1–4 and escaped from school.</p>
+      <div class="stats"><div><b>${fmt(score(t))}</b><span>your time</span></div><div><b>${used}</b><span>hints used</span></div><div><b>${t.penalty / 60}</b><span>penalty minutes</span></div></div>
+      <button class="btn ghost" id="again" type="button">Play again</button></section>`;
+  } else {
+    app.innerHTML = `<section class="cert"><span style="font:700 13px var(--mono);letter-spacing:.2em;color:var(--teal)">${S.timeUp ? 'TIME IS UP' : 'THE MAIN DOOR IS OPEN'}</span><h2>Results</h2>
+      <div class="podium">${ranked.map((t, k) => `<div class="place" style="--tc:${t.color};--tl:${t.light}"><span class="medal">${medals[k]}</span><b>${esc(t.name)}</b><span>${t.points} points · ${t.solved.length} of ${ROOMS.length} doors</span><span>${t.firsts} × first to open a door</span></div>`).join('')}</div>
+      <p style="margin:0;color:var(--mid)">Ranking: most points; if equal, the team that was first more often.</p>
+      <button class="btn ghost" id="again" type="button">Play again</button></section>`;
+  }
+  $('#again').onclick = () => { const d = S.dur, m = S.mode, n = S.names; S = fresh(); S.dur = d; S.mode = m; S.names = n; render(); drawBar(); };
 }
 
 // ---------- Overlays ----------
@@ -315,30 +451,37 @@ $('#ov').onclick = (e) => { if (e.target.id === 'ov') closeOv(); };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOv(); });
 function timeUp() {
   S.running = false;
-  openOv(`<h3>Time is up!</h3><p style="margin:0">${esc(S.team)} opened ${S.solved.length} of ${ROOMS.length} doors. Keep playing?</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="keep" type="button">Keep playing</button><button class="btn ghost" id="cls" type="button">Close</button></div>`);
-  $('#keep').onclick = () => { S.running = true; closeOv(); }; $('#cls').onclick = closeOv;
+  openOv(`<h3>Time is up!</h3><p style="margin:0">${S.teams.map((t) => `${esc(t.name)}: ${RACE() ? t.points + ' points' : t.solved.length + ' of ' + ROOMS.length + ' doors'}`).join('<br>')}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="res" type="button">Show the results</button><button class="btn ghost" id="keep" type="button">Keep playing</button></div>`);
+  $('#res').onclick = () => { closeOv(); S.phase = 'won'; render(); };
+  $('#keep').onclick = () => { S.running = true; closeOv(); };
 }
 function detail(R) {
+  if (R.scramble) return 'is taking (T) · go (I) · is playing (R) · sends (P) · are you streaming (N) · Does … do (E) · am listening (R) → PRINTER';
   if (R.type === 'choice') return R.items.map(([, o], k) => `${k + 1} ${o.find(([, b]) => b === R.answer[k])[0]}`).join(' · ');
+  if (R.type === 'typed') return (R.answers || R.items.map((x) => x[1])).join(' · ');
+  if (R.type === 'match') return '1 H · 2 O · 3 M · 4 E · 5 W · 6 O · 7 R · 8 K';
+  if (R.type === 'bank') return 'sale (3) · try (5) · price (6) · bargain (1) · receipt (2)';
   return R.items.map(([, a]) => a).join(' · ');
 }
 $('#teacherBtn').onclick = () => {
   const was = S.running; S.running = false;
-  openOv(`<h3>Teacher panel</h3><p style="margin:0;color:var(--mid);font-size:15px">The timer is paused. Don't show this screen to the class!</p>
+  const routes = S.teams.length > 1 && !RACE() ? `<p style="margin:0;font-size:14px;color:var(--mid)">Routes: ${S.teams.map((t) => `${esc(t.name)}: ${t.order.map((x) => x + 1).join('→')}`).join(' · ')}</p>` : '';
+  openOv(`<h3>Teacher panel</h3><p style="margin:0;color:var(--mid);font-size:15px">The timer is paused. Don't show this screen to the class!</p>${routes}
     <table class="key"><tbody>${ROOMS.map((R, i) => `<tr><td>Door ${i + 1}</td><td>${R.name} <span style="color:var(--mid)">(${R.unit})</span><br><span style="color:var(--mid);font-size:14px">${esc(detail(R))}</span></td><td><code>${R.answer}</code></td></tr>`).join('')}</tbody></table>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">${S.phase === 'play' ? '<button class="btn ghost" id="skip" type="button">Open the current door</button>' : ''}<button class="btn ghost" id="addt" type="button">+5 minutes</button><button class="btn ghost" id="reset" type="button">Restart game</button><button class="btn" id="cls" type="button">Close</button></div><div id="confirm" class="msg"></div>`);
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${S.phase === 'play' && RACE() ? '<button class="btn ghost" id="skipR" type="button">Go to the next door</button>' : ''}${S.phase === 'play' && !RACE() && T() && T().done == null ? `<button class="btn ghost" id="skip" type="button">Open the door for ${esc(T().name)}</button>` : ''}<button class="btn ghost" id="addt" type="button">+5 minutes</button><button class="btn ghost" id="reset" type="button">Restart game</button><button class="btn" id="cls" type="button">Close</button></div><div id="confirm" class="msg"></div>`);
   const resume = () => { if (was && S.phase === 'play' && !S.timeUp) S.running = true; };
   $('#cls').onclick = () => { closeOv(); resume(); };
   $('#addt').onclick = () => { S.elapsed -= 300; S.timeUp = remaining() <= 0; const c = $('#confirm'); c.style.color = 'var(--ok)'; c.textContent = '5 minutes added.'; };
-  const sk = $('#skip'); if (sk) sk.onclick = () => { closeOv(); $('#code' + S.room).value = ROOMS[S.room].answer; S.running = was; tryCode(); };
-  $('#reset').onclick = () => { const c = $('#confirm'); c.style.color = 'var(--bad)'; c.innerHTML = 'Restart and lose this team\'s progress? <button class="btn" id="yes" type="button" style="margin-left:8px;padding:8px 14px">Yes, restart</button>'; $('#yes').onclick = () => { const d = S.dur; S = fresh(); S.dur = d; closeOv(); render(); }; };
+  const skR = $('#skipR'); if (skR) skR.onclick = () => { closeOv(); S.running = was; nextRoom(); };
+  const sk = $('#skip'); if (sk) sk.onclick = () => { closeOv(); $('#code').value = ROOMS[roomIdx(T())].answer; S.running = was; tryCode(); };
+  $('#reset').onclick = () => { const c = $('#confirm'); c.style.color = 'var(--bad)'; c.innerHTML = 'Restart and lose all progress? <button class="btn" id="yes" type="button" style="margin-left:8px;padding:8px 14px">Yes, restart</button>'; $('#yes').onclick = () => { const d = S.dur, m = S.mode, n = S.names; S = fresh(); S.dur = d; S.mode = m; S.names = n; closeOv(); render(); drawBar(); }; };
 };
 $('#pauseBtn').onclick = () => { S.running = !S.running; };
-function burst() {
+function burst(main) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cv = $('#fx'); cv.hidden = false; const ctx = cv.getContext('2d');
   const W = cv.width = innerWidth * devicePixelRatio, H = cv.height = innerHeight * devicePixelRatio;
-  const cols = ['#4B2A7A', '#1F9E8F', '#FF6F59', '#FFC845', '#FFFFFF'];
+  const cols = [main || '#4B2A7A', '#FFC845', '#FF6F59', '#FFFFFF', '#4B2A7A'];
   const P = Array.from({ length: 170 }, () => ({ x: W / 2, y: H * .35, vx: (Math.random() - .5) * 22, vy: -Math.random() * 22 - 6, r: 4 + Math.random() * 6, c: cols[Math.random() * cols.length | 0], a: Math.random() * 6 }));
   let t = 0; (function f() { ctx.clearRect(0, 0, W, H); P.forEach((p) => { p.vy += .5; p.x += p.vx; p.y += p.vy; p.a += .2; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore(); }); if (++t < 170) requestAnimationFrame(f); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; } })();
 }
