@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Escape room for A2 students: review of Units 1–4 (free time, technology, school, shopping) with present simple, present continuous, past simple and comparatives.">
+<title>The Great School Escape</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@600;700&display=swap">
+<style>
+/* Layout: after-school corridor. Sticky purple status bar (timer + 5 doors), one room card at a time, a keypad-style lock at the foot. Deliberately single (light) theme. */
+:root {
+  --purple: #4B2A7A; --purple-d: #351C5C; --purple-l: #EEE7F8;
+  --teal: #1F9E8F; --teal-l: #E2F5F2; --coral: #FF6F59; --sun: #FFC845;
+  --ink: #26213A; --mid: #6F6987; --line: #DCD6EA; --paper: #F5F3FA; --white: #FFFFFF; --ok: #1F9E8F; --bad: #E2463A;
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif; --body: "Nunito", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body { margin: 0; color: var(--ink); font: 400 18px/1.55 var(--body);
+  background: radial-gradient(900px 500px at 10% -5%, #E7F6F3 0%, transparent 60%), radial-gradient(900px 600px at 105% 20%, #EFE8FA 0%, transparent 60%),
+    linear-gradient(90deg, rgba(75,42,122,.035) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(rgba(75,42,122,.035) 1px, transparent 1px) 0 0 / 28px 28px, var(--paper); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--purple); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--purple); color: var(--white);
+  padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); box-shadow: 0 4px 0 var(--teal); }
+.bar-in { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.brand { font: 700 20px/1 var(--display); }
+.brand small { display: block; font: 600 11px var(--body); letter-spacing: .14em; opacity: .75; margin-top: 4px; }
+.team { font-size: 15px; opacity: .9; }
+.spacer { flex: 1; }
+.doors { display: flex; gap: 6px; }
+.door { width: 28px; height: 34px; border-radius: 8px 8px 3px 3px; border: 2px solid rgba(255,255,255,.45); display: grid; place-items: center; font: 700 13px var(--mono); }
+.door.cur { border-color: var(--sun); color: var(--sun); }
+.door.done { background: var(--teal); border-color: var(--teal); }
+.clock { font: 700 26px/1 var(--mono); font-variant-numeric: tabular-nums; background: rgba(0,0,0,.2); padding: 6px 10px; border-radius: 8px; }
+.clock.warn { color: var(--sun); animation: pulse 1s infinite; }
+.pen { font-size: 13px; opacity: .85; }
+.ibtn { background: transparent; border: 1px solid rgba(255,255,255,.5); color: var(--white); border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+.ibtn:hover { background: rgba(255,255,255,.12); }
+
+main { padding-block: 30px 60px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 20px; }
+.room { background: var(--white); border-radius: 22px; padding: clamp(18px, 3vw, 34px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; border: 2px solid var(--line); box-shadow: 0 8px 0 var(--line); }
+.head { display: flex; gap: 16px; align-items: flex-start; }
+.head-text { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.tag { font: 700 13px var(--mono); letter-spacing: .1em; text-transform: uppercase; background: var(--purple); color: var(--white); padding: 4px 10px; border-radius: 999px; }
+.unit { font: 700 13px var(--body); color: var(--teal); background: var(--teal-l); padding: 4px 10px; border-radius: 999px; }
+.head h2 { flex-basis: 100%; margin: 4px 0 0; font: 700 clamp(28px, 4.4vw, 42px)/1.1 var(--display); text-wrap: balance; }
+.art { width: 104px; height: 90px; flex: none; }
+.story { margin: 0; max-width: 70ch; font-size: 19px; color: #4A4460; }
+.story b { color: var(--purple); }
+.task { margin: 0; font-weight: 800; font-size: 18px; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); }
+.card { background: var(--paper); border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; border: 1px solid var(--line); }
+.card .q { font-size: 18px; }
+.card .q .n { font: 700 14px var(--mono); color: var(--coral); margin-right: 8px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { display: inline-flex; align-items: center; gap: 10px; background: var(--white); border: 2px solid var(--line); border-radius: 12px; padding: 6px 12px; font-size: 17px; }
+.opt:hover { border-color: var(--mid); }
+.opt.on { border-color: var(--teal); background: var(--teal-l); }
+.badge { font: 700 15px var(--mono); min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px; display: grid; place-items: center; background: var(--purple); color: var(--white); }
+.opt.on .badge { background: var(--teal); }
+
+.shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 16px; border-radius: 16px; background: linear-gradient(#FFF7E6, #FFF1D6); border: 2px dashed #F2C66B; }
+.item { background: var(--white); border-radius: 12px; padding: 12px; text-align: center; border: 1px solid #F0DDB0; position: relative; }
+.item svg { width: 64px; height: 52px; display: block; margin: 0 auto 6px; }
+.item b { display: block; font: 600 17px var(--display); }
+.price { display: inline-block; margin-top: 6px; background: var(--coral); color: var(--white); font: 700 16px var(--mono); padding: 2px 10px; border-radius: 6px; }
+.item .badge { position: absolute; top: 8px; left: 8px; }
+
+.riddles { display: grid; gap: 10px; }
+.rrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; background: var(--paper); border-radius: 14px; padding: 12px 16px; border: 1px solid var(--line); }
+.rrow .clue { font-size: 18px; }
+.slots { display: flex; gap: 4px; flex-wrap: wrap; }
+.slot { width: 30px; height: 36px; border: 2px solid var(--line); border-radius: 7px; display: grid; place-items: center; font: 700 17px var(--mono); text-transform: uppercase; background: var(--white); }
+.slot.first { border-color: var(--coral); background: #FFE9E5; color: var(--coral); }
+.rrow input { grid-column: 1 / -1; border: 2px solid var(--line); border-radius: 10px; padding: 8px 12px; width: 100%; max-width: 320px; text-transform: lowercase; }
+
+.lock { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: stretch; background: var(--purple); color: var(--white); border-radius: 18px; padding: 20px; box-shadow: inset 0 -6px 0 var(--purple-d); }
+.lock-head { display: flex; align-items: center; gap: 10px; font: 700 15px var(--display); letter-spacing: .06em; }
+.lock-row { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+.lock input { flex: 1 1 220px; min-width: 0; width: 100%; max-width: 380px; background: var(--white); color: var(--ink); border: 3px solid var(--sun); border-radius: 12px; padding: 12px 16px; font: 700 26px var(--mono); letter-spacing: .3em; text-transform: uppercase; }
+.lock input::placeholder { color: #BBB5CC; letter-spacing: .15em; }
+.btn { background: var(--coral); color: var(--white); border: none; border-radius: 12px; padding: 14px 22px; font: 700 18px var(--display); box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
+.btn:hover { filter: brightness(1.05); }
+.btn.ghost { background: var(--white); color: var(--purple); border: 2px solid var(--purple); box-shadow: none; }
+.msg { min-height: 1.5em; font-size: 16px; font-weight: 600; }
+.msg.bad { color: #FFC9C2; } .msg.good { color: #9FF0E2; }
+.shake { animation: shake .4s; }
+.hints { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.hint { background: #FFF6DD; border-left: 4px solid var(--sun); padding: 8px 14px; border-radius: 0 10px 10px 0; font-size: 17px; }
+
+.hero { text-align: center; justify-items: center; }
+.hero h1 { margin: 0; font: 700 clamp(36px, 7vw, 66px)/1.05 var(--display); color: var(--purple); text-wrap: balance; }
+.hero h1 span { color: var(--teal); }
+.hero p { margin: 0; max-width: 62ch; font-size: 20px; color: #4A4460; }
+.map { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; width: 100%; max-width: 940px; }
+.map div { background: var(--paper); border-radius: 14px; padding: 10px 12px; text-align: left; border: 1px solid var(--line); }
+.map svg { width: 54px; height: 46px; display: block; }
+.map b { display: block; font: 700 12px var(--mono); color: var(--coral); letter-spacing: .1em; }
+.map small { color: var(--mid); }
+.field { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.field input { border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 18px; width: min(320px, 100%); }
+.seg { display: inline-flex; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
+.seg button { background: var(--white); border: none; padding: 10px 14px; color: var(--mid); }
+.seg button.on { background: var(--purple); color: var(--white); font-weight: 800; }
+
+.overlay { position: fixed; inset: 0; z-index: 20; background: rgba(38,33,58,.7); display: grid; place-items: center; padding: 20px; }
+.ovbox { background: var(--white); border-radius: 20px; padding: 26px; max-width: 780px; width: 100%; max-height: 90vh; overflow: auto; display: grid; gap: 14px; }
+.ovbox h3 { margin: 0; font: 700 28px var(--display); color: var(--purple); }
+.key { width: 100%; border-collapse: collapse; font-size: 15px; }
+.key td { border-top: 1px solid var(--line); padding: 8px 6px; vertical-align: top; }
+.key td:first-child { color: var(--coral); font-weight: 800; white-space: nowrap; }
+.key code { font: 700 16px var(--mono); }
+.cert { text-align: center; display: grid; gap: 14px; justify-items: center; border-radius: 22px; padding: 30px 20px; background: var(--white); border: 4px solid var(--teal); box-shadow: 0 8px 0 var(--teal-l); }
+.cert h2 { margin: 0; font: 700 clamp(32px, 6vw, 56px)/1.1 var(--display); color: var(--purple); }
+.stats { display: flex; flex-wrap: wrap; gap: 12px 30px; justify-content: center; }
+.stats div { display: grid; }
+.stats b { font: 700 28px var(--mono); }
+.stats span { font-size: 13px; color: var(--mid); text-transform: uppercase; letter-spacing: .1em; }
+canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; width: 100%; height: 100%; }
+@keyframes pulse { 50% { opacity: .45; } }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+@media (max-width: 560px) { .clock { font-size: 22px; } .art { width: 72px; height: 62px; } .rrow { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <span class="brand">The Great School Escape<small>UNITS 1–4 REVIEW</small></span>
+  <span class="team" id="teamLbl"></span>
+  <span class="spacer"></span>
+  <div class="doors" id="doors" aria-label="Doors opened"></div>
+  <span class="clock" id="clock">40:00</span>
+  <span class="pen" id="pen"></span>
+  <button class="ibtn" id="pauseBtn" type="button">Pause</button>
+  <button class="ibtn" id="teacherBtn" type="button">Teacher</button>
+</div></div>
+<main><div class="wrap" id="app"></div></main>
+<canvas id="fx" hidden></canvas>
+<div class="overlay" id="ov" hidden><div class="ovbox" id="ovbox"></div></div>
+
+<script>
+// ---------- Pictures ----------
+const ART = [
+  `<svg viewBox="0 0 104 90" aria-hidden="true"><path d="M50 10 C78 8 96 28 90 52 C86 66 72 62 68 72 C64 84 44 84 30 76 C10 66 8 40 22 24 C30 15 40 11 50 10 Z" fill="#FFC845"/><circle cx="34" cy="34" r="7" fill="#FF6F59"/><circle cx="54" cy="26" r="7" fill="#1F9E8F"/><circle cx="74" cy="38" r="7" fill="#4B2A7A"/><circle cx="40" cy="58" r="9" fill="#FFF"/><path d="M84 14 L58 56" stroke="#4B2A7A" stroke-width="5" stroke-linecap="round"/><path d="M58 56 l-6 10 l10 -6 Z" fill="#26213A"/></svg>`,
+  `<svg viewBox="0 0 104 90" aria-hidden="true"><rect x="18" y="12" width="68" height="46" rx="6" fill="#4B2A7A"/><rect x="24" y="18" width="56" height="34" rx="3" fill="#E2F5F2"/><path d="M46 28 L60 35 L46 42 Z" fill="#FF6F59"/><path d="M8 64 H96 L88 76 H16 Z" fill="#6F6987"/><circle cx="84" cy="20" r="0"/><circle cx="52" cy="10" r="3" fill="#1F9E8F"/></svg>`,
+  `<svg viewBox="0 0 104 90" aria-hidden="true"><rect x="10" y="10" width="84" height="56" rx="4" fill="#1F5E56" stroke="#8A5A33" stroke-width="5"/><text x="22" y="36" font-family="Fredoka, sans-serif" font-size="16" fill="#FFF">went</text><text x="22" y="56" font-family="Fredoka, sans-serif" font-size="16" fill="#FFC845">did ✓</text><rect x="64" y="66" width="20" height="5" fill="#FFF"/><path d="M30 66 L24 86 M74 66 L80 86" stroke="#8A5A33" stroke-width="4"/></svg>`,
+  `<svg viewBox="0 0 104 90" aria-hidden="true"><path d="M36 28 Q36 8 52 8 Q68 8 68 28" fill="none" stroke="#26213A" stroke-width="5"/><path d="M20 26 H84 L78 84 H26 Z" fill="#FF6F59"/><path d="M58 40 L86 40 L94 50 L86 60 L58 60 Z" fill="#FFC845" stroke="#26213A" stroke-width="2"/><circle cx="64" cy="50" r="3" fill="#26213A"/><text x="74" y="55" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" fill="#26213A">£</text></svg>`,
+  `<svg viewBox="0 0 104 90" aria-hidden="true"><rect x="26" y="6" width="52" height="80" rx="4" fill="#4B2A7A"/><rect x="32" y="12" width="40" height="34" rx="3" fill="#6B4AA0"/><rect x="32" y="50" width="40" height="30" rx="3" fill="#6B4AA0"/><circle cx="66" cy="50" r="4" fill="#FFC845"/><text x="52" y="35" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="12" fill="#FFF">EXIT</text></svg>`,
+];
+const ITEM_ART = {
+  trainers: `<svg viewBox="0 0 64 52"><path d="M6 36 Q8 20 20 18 L30 28 Q44 30 56 34 Q60 40 56 44 H8 Z" fill="#1F9E8F"/><path d="M6 44 H58" stroke="#26213A" stroke-width="4"/></svg>`,
+  headphones: `<svg viewBox="0 0 64 52"><path d="M12 32 Q12 8 32 8 Q52 8 52 32" fill="none" stroke="#4B2A7A" stroke-width="5"/><rect x="6" y="28" width="12" height="18" rx="5" fill="#FF6F59"/><rect x="46" y="28" width="12" height="18" rx="5" fill="#FF6F59"/></svg>`,
+  cap: `<svg viewBox="0 0 64 52"><path d="M12 34 Q12 12 34 12 Q52 12 52 34 Z" fill="#FF6F59"/><path d="M10 34 H62 Q60 40 48 40 H10 Z" fill="#4B2A7A"/></svg>`,
+  notebook: `<svg viewBox="0 0 64 52"><rect x="14" y="6" width="36" height="42" rx="3" fill="#FFC845" stroke="#26213A" stroke-width="2"/>${[14, 22, 30, 38].map((y) => `<line x1="20" y1="${y}" x2="44" y2="${y}" stroke="#26213A" stroke-width="1.5"/>`).join('')}</svg>`,
+  pen: `<svg viewBox="0 0 64 52"><path d="M10 44 L46 8 L54 16 L18 52 Z" fill="#1F9E8F"/><path d="M10 44 L6 52 L14 50 Z" fill="#26213A"/></svg>`,
+  tshirt: `<svg viewBox="0 0 64 52"><path d="M20 6 L8 14 L14 24 L20 20 V48 H44 V20 L50 24 L56 14 L44 6 Q32 14 20 6 Z" fill="#4B2A7A"/></svg>`,
+};
+
+// ---------- Puzzles ----------
+const ROOMS = [
+  { unit: 'Unit 1 · My time', name: 'The Hobby Club', type: 'choice',
+    story: 'It\'s Friday, 6 p.m. Your class stayed late at school – and now all the doors are <b>locked</b>! The caretaker left clues in five rooms. The first door is in the Hobby Club.',
+    task: 'Present simple, frequency adverbs and much / many. The letters on the correct answers make a free-time word.',
+    items: [
+      ['My brother ___ football on Saturdays.', [['play', 'K'], ['plays', 'B'], ['playing', 'S']]],
+      ['I ___ go to bed late – only at the weekend.', [['always', 'E'], ['sometimes', 'A']]],
+      ['How ___ free time do you have?', [['many', 'T'], ['much', 'K']]],
+      ['Alice\'s hobby is ___. She loves ballet.', [['danceing', 'O'], ['dancing', 'I']]],
+      ['___ your sister collect comics?', [['Do', 'R'], ['Does', 'N']]],
+      ['We ___ to the cinema every Friday.', [['go', 'G'], ['goes', 'W']]],
+    ], answer: 'BAKING', placeholder: 'word',
+    hints: ['he / she / it + s: my brother plays. Questions: Does she…?', 'much + time, money (you can\'t count them). dance → dancing (no e).'] },
+  { unit: 'Unit 2 · Are you online?', name: 'The Computer Lab', type: 'choice',
+    story: 'The computer in the lab is on, but it needs a password. A note on the screen says: <b>“Now or usually? Choose carefully!”</b>',
+    task: 'Present simple or present continuous? The letters make the password.',
+    items: [
+      ['Look! Tom ___ a video for his vlog.', [['makes', 'P'], ['is making', 'S']]],
+      ['I usually ___ my friends after school.', [['message', 'T'], ['am messaging', 'H']]],
+      ['Shh! The teacher ___ on the board.', [['writes', 'L'], ['is writing', 'R']]],
+      ['My dad never ___ games online.', [['plays', 'E'], ['is playing', 'O']]],
+      ['What ___ right now?', [['do you do', 'U'], ['are you doing', 'A']]],
+      ['We ___ the computers every Monday.', [['use', 'M'], ['are using', 'N']]],
+    ], answer: 'STREAM', placeholder: 'password',
+    hints: ['now, Look!, Shh!, right now → present continuous (am / is / are + -ing).', 'usually, never, every Monday → present simple.'] },
+  { unit: 'Unit 3 · The right answer', name: 'The Classroom', type: 'choice',
+    story: 'In the classroom there is a box with a number lock on the teacher\'s desk. On the board someone wrote: <b>“Yesterday, last week, last year…”</b>',
+    task: 'Past simple! The numbers on the correct answers open the box.',
+    items: [
+      ['Yesterday I ___ all my homework.', [['done', '5'], ['did', '2'], ['doed', '8']]],
+      ['We ___ a maths exam last Friday.', [['had', '0'], ['have', '3'], ['haved', '9']]],
+      ['___ you learn French last year? – Yes, I did.', [['Do', '7'], ['Were', '4'], ['Did', '2']]],
+      ['She ___ her school uniform yesterday.', [['didn\'t wore', '1'], ['didn\'t wear', '6'], ['wasn\'t wear', '4']]],
+    ], answer: '2026', placeholder: '4 digits',
+    hints: ['do → did, have → had (irregular).', 'Questions and negatives: did / didn\'t + base form (wear, not wore).'] },
+  { unit: 'Unit 4 · Open 24/7', name: 'The School Shop', type: 'choice', shop: true,
+    story: 'The school shop is open 24/7 – but the shop assistant is a robot! It says: <b>“Find the right things and I will give you the key.”</b>',
+    task: 'Read the questions and look at the prices. Choose the thing. The letters make a word.',
+    items: [
+      ['Which thing is the most expensive?', [['the headphones', 'L'], ['the trainers', 'C'], ['the T-shirt', 'D']]],
+      ['It\'s more expensive than the T-shirt, but cheaper than the trainers.', [['the cap', 'O'], ['the headphones', 'A'], ['the notebook', 'U']]],
+      ['Which thing is the cheapest?', [['the pen', 'S'], ['the notebook', 'R'], ['the cap', 'T']]],
+      ['It\'s cheaper than the T-shirt, but more expensive than the notebook.', [['the cap', 'H'], ['the pen', 'M'], ['the headphones', 'E']]],
+    ], answer: 'CASH', placeholder: 'word',
+    hints: ['Put the prices in order: £3, £5, £12, £15, £30, £45.', 'more expensive than £15 but cheaper than £45 → £30. Between £5 and £15 → £12.'] },
+  { unit: 'Units 1–4', name: 'The Main Door', type: 'riddles',
+    story: 'You are at the main door! The last lock has four letters. The caretaker\'s riddles use words from all four units.',
+    task: 'Solve the riddles. The first letters of the answers open the door.',
+    items: [
+      ['A hobby: you sit next to a river and try to catch something.', 'fishing'],
+      ['A small piece of paper you get in a shop when you pay.', 'receipt'],
+      ['You write it on a computer and send it to a friend.', 'email'],
+      ['A test at school – you want a good mark!', 'exam'],
+    ], answer: 'FREE', placeholder: 'word',
+    hints: ['Answers 1 and 3: fishing, email.', 'Answer 2 has a silent p: r _ _ _ _ p t.'] },
+];
+const SHOP = [['trainers', 'trainers', 45], ['headphones', 'headphones', 30], ['tshirt', 'T-shirt', 15], ['cap', 'cap', 12], ['notebook', 'notebook', 5], ['pen', 'pen', 3]];
+
+// ---------- State ----------
+const DUR = { 30: 1800, 40: 2400, 50: 3000 };
+const fresh = () => ({ phase: 'intro', team: '', dur: 40, room: 0, solved: [], hints: {}, penalty: 0, elapsed: 0, running: false, sel: {}, words: {}, inputs: {}, endTime: null, timeUp: false });
+let S = fresh();
+const $ = (s) => document.querySelector(s);
+const app = $('#app');
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const remaining = () => DUR[S.dur] - S.elapsed - S.penalty;
+const fmt = (sec) => { sec = Math.max(0, Math.round(sec)); return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); };
+let last = null;
+function tick(now) {
+  if (S.running && S.phase === 'play') { if (last != null) S.elapsed += (now - last) / 1000; last = now; if (remaining() <= 0 && !S.timeUp) { S.timeUp = true; timeUp(); } } else last = null;
+  drawBar(); requestAnimationFrame(tick);
+}
+function drawBar() {
+  const c = $('#clock'); c.textContent = fmt(remaining()); c.classList.toggle('warn', S.phase === 'play' && remaining() < 300);
+  $('#pen').textContent = S.penalty ? `+${S.penalty / 60} min hints` : '';
+  $('#teamLbl').textContent = S.team ? 'Team: ' + S.team : '';
+  $('#pauseBtn').hidden = S.phase !== 'play'; $('#pauseBtn').textContent = S.running ? 'Pause' : 'Resume';
+  const D = $('#doors'); if (D.childElementCount !== ROOMS.length) D.innerHTML = ROOMS.map((_, i) => `<span class="door">${i + 1}</span>`).join('');
+  [...D.children].forEach((el, i) => { el.className = 'door' + (S.solved.includes(i) ? ' done' : (i === S.room && S.phase === 'play' ? ' cur' : '')); el.title = ROOMS[i].name; });
+}
+
+// ---------- Screens ----------
+function render() { if (S.phase === 'intro') return intro(); if (S.phase === 'won') return win(); room(); }
+function intro() {
+  app.innerHTML = `<section class="room hero">
+    <h1>The Great <span>School</span> Escape</h1>
+    <p>It's Friday evening. Your class stayed late at school – and somebody locked all the doors! Open <strong>five doors</strong> with your English from Units 1–4 and get out before the time runs out.</p>
+    <div class="map">${ROOMS.map((r, i) => `<div>${ART[i]}<b>DOOR ${i + 1}</b>${r.name}<br><small>${r.unit}</small></div>`).join('')}</div>
+    <div class="field"><label for="teamIn">Team name</label><input id="teamIn" maxlength="30" placeholder="e.g. The Gamers" value="${esc(S.team)}"></div>
+    <div class="field"><span>Time</span><div class="seg" role="group" aria-label="Game time">${[30, 40, 50].map((m) => `<button type="button" data-dur="${m}" class="${S.dur === m ? 'on' : ''}">${m} min</button>`).join('')}</div></div>
+    <button class="btn" id="startBtn" type="button">Start the escape</button>
+    <p style="font-size:15px;color:var(--mid)">Each hint adds 1 minute. Wrong codes are free – but think first!</p>
+  </section>`;
+  app.querySelectorAll('[data-dur]').forEach((b) => b.onclick = () => { S.dur = +b.dataset.dur; render(); });
+  $('#teamIn').oninput = (e) => { S.team = e.target.value; };
+  $('#startBtn').onclick = () => { S.team = $('#teamIn').value.trim() || 'Escape Team'; S.phase = 'play'; S.running = true; render(); };
+}
+const optBtn = (i, k, j, t, b) => `<button type="button" class="opt ${S.sel[i + '-' + k] === j ? 'on' : ''}" data-k="${k}" data-j="${j}"><span>${esc(t)}</span><span class="badge">${b}</span></button>`;
+function room() {
+  const i = S.room, R = ROOMS[i];
+  let body = '';
+  if (R.shop) body += `<div class="shelf">${SHOP.map(([k, n, p]) => `<div class="item">${ITEM_ART[k]}<b>${n}</b><span class="price">£${p}</span></div>`).join('')}</div>`;
+  if (R.type === 'choice') body += `<div class="grid">${R.items.map(([q, o], k) => `<div class="card"><div class="q"><span class="n">${String(k + 1).padStart(2, '0')}</span>${esc(q)}</div><div class="opts">${o.map(([t, b], j) => optBtn(i, k, j, t, b)).join('')}</div></div>`).join('')}</div>`;
+  if (R.type === 'riddles') body += `<div class="riddles">${R.items.map(([q, a], k) => { const typed = (S.words[k] || '').toLowerCase(); return `<div class="rrow"><div class="clue"><span class="badge" style="display:inline-grid;margin-right:10px">${k + 1}</span>${esc(q)}</div><div class="slots" aria-hidden="true">${a.split('').map((_, n) => `<span class="slot ${n === 0 ? 'first' : ''}">${typed[n] ? esc(typed[n]) : ''}</span>`).join('')}</div><input data-k="${k}" maxlength="${a.length}" autocomplete="off" spellcheck="false" placeholder="${a.length} letters" value="${esc(S.words[k] || '')}" aria-label="Answer ${k + 1}"></div>`; }).join('')}</div>`;
+  const used = S.hints[i] || 0;
+  app.innerHTML = `<section class="room">
+    <div class="head"><div class="head-text"><span class="tag">Door ${i + 1} of ${ROOMS.length}</span><span class="unit">${R.unit}</span><h2>${R.name}</h2></div><div class="art">${ART[i]}</div></div>
+    <p class="story">${R.story}</p><p class="task">${R.task}</p>${body}
+    <div class="hints">${R.hints.map((h, k) => k < used ? `<div class="hint">Hint ${k + 1}: ${esc(h)}</div>` : '').join('')}${used < R.hints.length ? `<button class="btn ghost" id="hintBtn" type="button">Show hint ${used + 1} (+1 min)</button>` : ''}</div>
+    <div class="lock" id="lock"><div class="lock-head"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="12" width="18" height="14" rx="3" fill="#FFC845"/><path d="M9 12 V8 a5 5 0 0 1 10 0 V12" fill="none" stroke="#FFC845" stroke-width="3"/></svg> Door ${i + 1}</div>
+      <div class="lock-row"><input id="code${i}" autocomplete="off" spellcheck="false" placeholder="${R.placeholder}" value="${esc(S.inputs[i] || '')}" aria-label="Code for door ${i + 1}"><button class="btn" id="tryBtn" type="button">Open the door</button></div>
+      <div class="msg" id="msg" role="status"></div></div>
+  </section>`;
+  app.querySelectorAll('.opt').forEach((b) => b.onclick = () => { const key = i + '-' + b.dataset.k, j = +b.dataset.j; S.sel[key] = S.sel[key] === j ? undefined : j; b.parentElement.querySelectorAll('.opt').forEach((o) => o.classList.toggle('on', +o.dataset.j === S.sel[key])); });
+  app.querySelectorAll('.rrow input').forEach((inp) => inp.oninput = () => { const k = +inp.dataset.k; S.words[k] = inp.value.replace(/[^a-z]/gi, ''); const t = S.words[k].toLowerCase(); inp.parentElement.querySelectorAll('.slot').forEach((s, n) => s.textContent = t[n] || ''); });
+  const code = $('#code' + i); code.oninput = () => { S.inputs[i] = code.value; }; code.onkeydown = (e) => { if (e.key === 'Enter') tryCode(); };
+  $('#tryBtn').onclick = tryCode;
+  const hb = $('#hintBtn'); if (hb) hb.onclick = () => { S.hints[i] = used + 1; S.penalty += 60; room(); };
+}
+const norm = (t) => String(t).toUpperCase().replace(/[^A-Z0-9]/g, '');
+function tryCode() {
+  const i = S.room, R = ROOMS[i], v = norm($('#code' + i).value), msg = $('#msg');
+  if (!v) { msg.className = 'msg bad'; msg.textContent = 'Type the code first.'; return; }
+  if (v === R.answer) {
+    msg.className = 'msg good'; msg.textContent = 'Click! The door opens.';
+    if (!S.solved.includes(i)) S.solved.push(i);
+    setTimeout(() => { if (i === ROOMS.length - 1) { S.phase = 'won'; S.running = false; S.endTime = remaining(); burst(); } else S.room = i + 1; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 900);
+  } else {
+    msg.className = 'msg bad'; msg.textContent = `“${v}” doesn't open the door. Check your answers and try again.`;
+    const L = $('#lock'); L.classList.remove('shake'); void L.offsetWidth; L.classList.add('shake');
+  }
+}
+function win() {
+  const used = Object.values(S.hints).reduce((a, b) => a + b, 0);
+  app.innerHTML = `<section class="cert">
+    <span style="font:700 13px var(--mono);letter-spacing:.2em;color:var(--teal)">THE MAIN DOOR IS OPEN</span>
+    <h2>You're free!</h2>
+    <p style="margin:0;font-size:20px">Well done, <strong>${esc(S.team)}</strong>! You used your English from Units 1–4 and escaped from school. Have a great weekend!</p>
+    <div class="stats"><div><b>${fmt(DUR[S.dur] - S.endTime)}</b><span>time taken</span></div><div><b>${used}</b><span>hints used</span></div><div><b>${fmt(S.endTime)}</b><span>time left</span></div></div>
+    <button class="btn ghost" id="again" type="button">Play again with a new team</button></section>`;
+  $('#again').onclick = () => { const d = S.dur; S = fresh(); S.dur = d; render(); };
+}
+
+// ---------- Overlays ----------
+function openOv(h) { $('#ovbox').innerHTML = h; $('#ov').hidden = false; }
+function closeOv() { $('#ov').hidden = true; }
+$('#ov').onclick = (e) => { if (e.target.id === 'ov') closeOv(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOv(); });
+function timeUp() {
+  S.running = false;
+  openOv(`<h3>Time is up!</h3><p style="margin:0">${esc(S.team)} opened ${S.solved.length} of ${ROOMS.length} doors. Keep playing?</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="keep" type="button">Keep playing</button><button class="btn ghost" id="cls" type="button">Close</button></div>`);
+  $('#keep').onclick = () => { S.running = true; closeOv(); }; $('#cls').onclick = closeOv;
+}
+function detail(R) {
+  if (R.type === 'choice') return R.items.map(([, o], k) => `${k + 1} ${o.find(([, b]) => b === R.answer[k])[0]}`).join(' · ');
+  return R.items.map(([, a]) => a).join(' · ');
+}
+$('#teacherBtn').onclick = () => {
+  const was = S.running; S.running = false;
+  openOv(`<h3>Teacher panel</h3><p style="margin:0;color:var(--mid);font-size:15px">The timer is paused. Don't show this screen to the class!</p>
+    <table class="key"><tbody>${ROOMS.map((R, i) => `<tr><td>Door ${i + 1}</td><td>${R.name} <span style="color:var(--mid)">(${R.unit})</span><br><span style="color:var(--mid);font-size:14px">${esc(detail(R))}</span></td><td><code>${R.answer}</code></td></tr>`).join('')}</tbody></table>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${S.phase === 'play' ? '<button class="btn ghost" id="skip" type="button">Open the current door</button>' : ''}<button class="btn ghost" id="addt" type="button">+5 minutes</button><button class="btn ghost" id="reset" type="button">Restart game</button><button class="btn" id="cls" type="button">Close</button></div><div id="confirm" class="msg"></div>`);
+  const resume = () => { if (was && S.phase === 'play' && !S.timeUp) S.running = true; };
+  $('#cls').onclick = () => { closeOv(); resume(); };
+  $('#addt').onclick = () => { S.elapsed -= 300; S.timeUp = remaining() <= 0; const c = $('#confirm'); c.style.color = 'var(--ok)'; c.textContent = '5 minutes added.'; };
+  const sk = $('#skip'); if (sk) sk.onclick = () => { closeOv(); $('#code' + S.room).value = ROOMS[S.room].answer; S.running = was; tryCode(); };
+  $('#reset').onclick = () => { const c = $('#confirm'); c.style.color = 'var(--bad)'; c.innerHTML = 'Restart and lose this team\'s progress? <button class="btn" id="yes" type="button" style="margin-left:8px;padding:8px 14px">Yes, restart</button>'; $('#yes').onclick = () => { const d = S.dur; S = fresh(); S.dur = d; closeOv(); render(); }; };
+};
+$('#pauseBtn').onclick = () => { S.running = !S.running; };
+function burst() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('#fx'); cv.hidden = false; const ctx = cv.getContext('2d');
+  const W = cv.width = innerWidth * devicePixelRatio, H = cv.height = innerHeight * devicePixelRatio;
+  const cols = ['#4B2A7A', '#1F9E8F', '#FF6F59', '#FFC845', '#FFFFFF'];
+  const P = Array.from({ length: 170 }, () => ({ x: W / 2, y: H * .35, vx: (Math.random() - .5) * 22, vy: -Math.random() * 22 - 6, r: 4 + Math.random() * 6, c: cols[Math.random() * cols.length | 0], a: Math.random() * 6 }));
+  let t = 0; (function f() { ctx.clearRect(0, 0, W, H); P.forEach((p) => { p.vy += .5; p.x += p.vx; p.y += p.vy; p.a += .2; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore(); }); if (++t < 170) requestAnimationFrame(f); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; } })();
+}
+function start(data) { if (data && data.S) S = Object.assign(fresh(), data.S); window.claude?.hot?.snapshot?.(() => ({ S })); render(); drawBar(); requestAnimationFrame(tick); }
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
